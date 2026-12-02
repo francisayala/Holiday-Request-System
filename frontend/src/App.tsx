@@ -4,6 +4,7 @@ import LeaveProvider from "./context/LeaveProvider";
 import DashboardPage from "./features/dashboard/DashboardPage";
 import MyLeavePage from "./features/my-leave/MyLeavePage";
 import RequestLeavePage from "./features/request-leave/RequestLeavePage";
+import TeamCalendarPage from "./features/team-calendar/TeamCalendarPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 
 export default function App() {
@@ -15,10 +16,7 @@ export default function App() {
             <Route index element={<DashboardPage />} />
             <Route path="my-leave" element={<MyLeavePage />} />
             <Route path="request-leave" element={<RequestLeavePage />} />
-            <Route
-              path="calendar"
-              element={<PlaceholderPage title="Calendar" />}
-            />
+            <Route path="calendar" element={<TeamCalendarPage />} />
             <Route
               path="team"
               element={<PlaceholderPage title="Team Overview" />}

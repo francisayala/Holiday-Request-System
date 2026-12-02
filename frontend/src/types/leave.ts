@@ -8,10 +8,17 @@ export interface LeaveEntry {
   start: string; // YYYY-MM-DD
   end: string; // YYYY-MM-DD (inclusive)
   status: RequestStatus;
+  note?: string;
 }
 
 export interface Holiday {
   date: string; // YYYY-MM-DD
+  name: string;
+}
+
+export interface RestrictedPeriod {
+  start: string;
+  end: string;
   name: string;
 }
 

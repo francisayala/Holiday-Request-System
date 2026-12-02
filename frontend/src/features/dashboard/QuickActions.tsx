@@ -11,9 +11,9 @@ interface QuickAction {
 }
 
 const actions: QuickAction[] = [
-  { to: "/my-requests", label: "Request vacation", icon: CalendarPlus, style: "bg-blue-50 text-blue-700 hover:bg-blue-100" },
-  { to: "/my-requests", label: "Request PTO", icon: Clock, style: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100" },
-  { to: "/my-requests", label: "View my balance", icon: Wallet, style: "bg-violet-50 text-violet-700 hover:bg-violet-100" },
+  { to: "/request-leave?type=vacation", label: "Request vacation", icon: CalendarPlus, style: "bg-blue-50 text-blue-700 hover:bg-blue-100" },
+  { to: "/request-leave?type=pto", label: "Request PTO", icon: Clock, style: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100" },
+  { to: "/my-leave", label: "View my balance", icon: Wallet, style: "bg-violet-50 text-violet-700 hover:bg-violet-100" },
   { to: "/calendar", label: "Team calendar", icon: Users, style: "bg-slate-100 text-slate-700 hover:bg-slate-200" },
 ];
 

@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import {
   CalendarDays,
+  CalendarPlus,
   ClipboardList,
   FileText,
   LayoutDashboard,
@@ -25,7 +26,8 @@ interface NavItem {
 // Later this list will be filtered by the user's role (Employee, Manager, HR, Admin).
 const navItems: NavItem[] = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/my-requests", label: "My Requests", icon: ClipboardList },
+  { to: "/my-leave", label: "My Leave", icon: ClipboardList },
+  { to: "/request-leave", label: "Request Leave", icon: CalendarPlus },
   { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/team", label: "Team Overview", icon: Users },
   { to: "/policies", label: "Policies", icon: FileText },

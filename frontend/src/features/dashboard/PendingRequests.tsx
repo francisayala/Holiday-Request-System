@@ -6,20 +6,25 @@ import { formatRange } from "../../lib/dates";
 import { leaveTypeStyles } from "../../lib/leaveStyles";
 import type { LeaveEntry } from "../../types/leave";
 
-export default function PendingRequests({ requests }: { requests: LeaveEntry[] }) {
+interface PendingRequestsProps {
+  requests: LeaveEntry[];
+  onCancel: (id: string) => void;
+}
+
+export default function PendingRequests({ requests, onCancel }: PendingRequestsProps) {
   return (
     <Card
       title="Pending Requests"
       icon={<Clock size={18} className="text-brand" aria-hidden="true" />}
       action={
-        <Link to="/my-requests" className="text-xs font-medium text-brand hover:underline">
+        <Link to="/my-leave" className="text-xs font-medium text-brand hover:underline">
           View all
         </Link>
       }
     >
       {requests.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-500">
-          No pending requests. Use Request Leave when you're ready to plan time off.
+          No pending requests. Use Request leave when you're ready to plan time off.
         </p>
       ) : (
         <ul className="divide-y divide-slate-100">
@@ -33,20 +38,13 @@ export default function PendingRequests({ requests }: { requests: LeaveEntry[] }
                   <p className="text-xs text-slate-500">{formatRange(r.start, r.end)}</p>
                 </div>
                 <StatusBadge status={r.status} />
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
-                  >
-                    Cancel
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onCancel(r.id)}
+                  className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
               </li>
             );
           })}

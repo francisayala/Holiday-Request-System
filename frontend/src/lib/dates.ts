@@ -4,7 +4,7 @@ export function toISO(d: Date): string {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-function parseISO(iso: string): Date {
+export function parseISO(iso: string): Date {
   return new Date(`${iso}T00:00:00`);
 }
 
@@ -39,4 +39,26 @@ export function buildMonthGrid(year: number, month: number): DayCell[] {
     const d = new Date(year, month, 1 - offset + i);
     return { date: toISO(d), day: d.getDate(), inMonth: d.getMonth() === month };
   });
+}
+
+export function addDays(iso: string, n: number): string {
+  const d = parseISO(iso);
+  d.setDate(d.getDate() + n);
+  return toISO(d);
+}
+
+export function isWeekend(iso: string): boolean {
+  const weekday = parseISO(iso).getDay();
+  return weekday === 0 || weekday === 6;
+}
+
+/** Every date from start to end, both included. */
+export function eachDay(start: string, end: string): string[] {
+  const days: string[] = [];
+  let cursor = start;
+  while (cursor <= end) {
+    days.push(cursor);
+    cursor = addDays(cursor, 1);
+  }
+  return days;
 }

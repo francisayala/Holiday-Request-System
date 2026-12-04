@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
 import LeaveProvider from "./context/LeaveProvider";
+import ApprovalsPage from "./features/approvals/ApprovalsPage";
 import DashboardPage from "./features/dashboard/DashboardPage";
 import MyLeavePage from "./features/my-leave/MyLeavePage";
 import RequestLeavePage from "./features/request-leave/RequestLeavePage";
@@ -17,26 +18,12 @@ export default function App() {
             <Route path="my-leave" element={<MyLeavePage />} />
             <Route path="request-leave" element={<RequestLeavePage />} />
             <Route path="calendar" element={<TeamCalendarPage />} />
-            <Route
-              path="team"
-              element={<PlaceholderPage title="Team Overview" />}
-            />
-            <Route
-              path="policies"
-              element={<PlaceholderPage title="Policies" />}
-            />
-            <Route
-              path="reports"
-              element={<PlaceholderPage title="Reports" />}
-            />
-            <Route
-              path="settings"
-              element={<PlaceholderPage title="Settings" />}
-            />
-            <Route
-              path="*"
-              element={<PlaceholderPage title="Page not found" />}
-            />
+            <Route path="approvals" element={<ApprovalsPage />} />
+            <Route path="team" element={<PlaceholderPage title="Team Overview" />} />
+            <Route path="policies" element={<PlaceholderPage title="Policies" />} />
+            <Route path="reports" element={<PlaceholderPage title="Reports" />} />
+            <Route path="settings" element={<PlaceholderPage title="Settings" />} />
+            <Route path="*" element={<PlaceholderPage title="Page not found" />} />
           </Route>
         </Routes>
       </BrowserRouter>

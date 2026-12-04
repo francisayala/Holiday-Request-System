@@ -18,6 +18,8 @@ export interface Evaluation {
   blocked: boolean;
   /** A soft rule fails: the request can be submitted but the manager must review it. */
   flagged: boolean;
+  /** Teammates away during at least one working day of the request. */
+  overlapping: LeaveEntry[];
 }
 
 export interface EvaluationContext {
@@ -122,6 +124,7 @@ export function evaluateRequest(range: DateRange, ctx: EvaluationContext): Evalu
     checks,
     blocked: checks.some((c) => c.status === "blocked"),
     flagged: checks.some((c) => c.status === "warning"),
+    overlapping,
   };
 }
 

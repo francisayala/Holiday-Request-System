@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { AlertTriangle, CalendarClock, CheckCircle2, Lightbulb, XCircle } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { CalendarClock, Lightbulb } from "lucide-react";
 import Card from "../../components/ui/Card";
+import CheckList from "../../components/ui/CheckList";
 import { useLeaves } from "../../context/useLeaves";
 import {
   balances,
@@ -17,7 +17,7 @@ import { formatRange, toISO } from "../../lib/dates";
 import { pluralDays } from "../../lib/format";
 import { leaveTypeStyles } from "../../lib/leaveStyles";
 import { evaluateRequest, suggestAlternatives } from "../../lib/requestChecks";
-import type { CheckStatus, DateRange, EvaluationContext } from "../../lib/requestChecks";
+import type { DateRange, EvaluationContext } from "../../lib/requestChecks";
 import type { LeaveType } from "../../types/leave";
 import RangeCalendar from "./RangeCalendar";
 
@@ -26,12 +26,6 @@ const TYPES: LeaveType[] = ["vacation", "pto", "unpaid"];
 function isLeaveType(value: string | null): value is LeaveType {
   return value === "vacation" || value === "pto" || value === "unpaid";
 }
-
-const checkIcon: Record<CheckStatus, { icon: LucideIcon; style: string }> = {
-  passed: { icon: CheckCircle2, style: "text-emerald-600" },
-  warning: { icon: AlertTriangle, style: "text-amber-600" },
-  blocked: { icon: XCircle, style: "text-rose-600" },
-};
 
 export default function RequestLeavePage() {
   const { leaves, addRequest } = useLeaves();
@@ -259,20 +253,9 @@ export default function RequestLeavePage() {
             />
 
             {evaluation && (
-              <ul className="mt-5 space-y-3" aria-label="Request checks">
-                {evaluation.checks.map((check) => {
-                  const { icon: Icon, style } = checkIcon[check.status];
-                  return (
-                    <li key={check.id} className="flex items-start gap-2.5">
-                      <Icon size={18} className={`mt-px shrink-0 ${style}`} aria-hidden="true" />
-                      <div>
-                        <p className="text-sm font-medium text-slate-800">{check.label}</p>
-                        <p className="text-xs text-slate-500">{check.detail}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="mt-5">
+                <CheckList checks={evaluation.checks} />
+              </div>
             )}
 
             {evaluation && !evaluation.blocked && evaluation.flagged && (

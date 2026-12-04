@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import {
   CalendarDays,
   CalendarPlus,
+  ClipboardCheck,
   ClipboardList,
   FileText,
   LayoutDashboard,
@@ -28,7 +29,8 @@ const navItems: NavItem[] = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/my-leave", label: "My Leave", icon: ClipboardList },
   { to: "/request-leave", label: "Request Leave", icon: CalendarPlus },
-  { to: "/calendar", label: "Calendar", icon: CalendarDays },
+  { to: "/calendar", label: "Team Calendar", icon: CalendarDays },
+  { to: "/approvals", label: "Approvals", icon: ClipboardCheck },
   { to: "/team", label: "Team Overview", icon: Users },
   { to: "/policies", label: "Policies", icon: FileText },
   { to: "/reports", label: "Reports", icon: TrendingUp },

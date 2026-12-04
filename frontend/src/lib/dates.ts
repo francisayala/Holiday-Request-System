@@ -22,6 +22,7 @@ export function formatShortDate(iso: string): string {
   return fmt(iso, true);
 }
 
+/**interface es un modelo o plano que define que propiedas debe tener un objeto */
 export interface DayCell {
   date: string;
   day: number;

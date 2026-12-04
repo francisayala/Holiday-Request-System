@@ -28,6 +28,15 @@ export default function LeaveProvider({ children }: { children: ReactNode }) {
         setLeaves((prev) =>
           prev.filter((l) => !(l.id === id && l.employee === currentUser.name && l.status === "pending")),
         ),
+      // Only pending requests of other people can be decided. The backend will enforce this too.
+      decideRequest: (id, outcome, note, override) =>
+        setLeaves((prev) =>
+          prev.map((l) =>
+            l.id === id && l.status === "pending" && l.employee !== currentUser.name
+              ? { ...l, status: outcome, decision: { by: currentUser.name, note, override } }
+              : l,
+          ),
+        ),
     }),
     [leaves],
   );

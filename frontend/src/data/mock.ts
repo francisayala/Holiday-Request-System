@@ -9,19 +9,15 @@ import type {
 
 // Temporary data. In Phase 4 this comes from the FastAPI backend.
 
-export const currentUser = {
-  name: "Ana Torres",
-  firstName: "Ana",
-  role: "Employee",
-};
+export const currentUser = { name: "Ana Torres", firstName: "Ana", role: "Employee" };
 
 export const MAX_ABSENCE_PERCENT = 50;
 
 export const team: TeamMember[] = [
   { name: "Ana Torres", role: "Developer", department: "Engineering" },
-  { name: "John Smith", role: "Developer", department: "Enginnering" },
-  { name: "Maria Lopez", role: "Designer", department: "Desinger" },
-  { name: "David Kim", role: "Product Manager", department: "Product Manager" },
+  { name: "John Smith", role: "Developer", department: "Engineering" },
+  { name: "Maria Lopez", role: "Designer", department: "Design" },
+  { name: "David Kim", role: "Product Manager", department: "Product" },
   { name: "Sarah Johnson", role: "QA Engineer", department: "Engineering" },
 ];
 
@@ -34,100 +30,49 @@ export const balances: Record<LeaveType, Balance> = {
 
 export const carryoverDays = 2;
 
+// Balances of every employee, used when a manager reviews a request.
+export const employeeBalances: Record<string, Record<LeaveType, Balance>> = {
+  "Ana Torres": balances,
+  "John Smith": {
+    vacation: { remaining: 14, total: 25 },
+    pto: { remaining: 5, total: 5 },
+    unpaid: { remaining: 5, total: 5 },
+  },
+  "Maria Lopez": {
+    vacation: { remaining: 20, total: 25 },
+    pto: { remaining: 3, total: 5 },
+    unpaid: { remaining: 5, total: 5 },
+  },
+  "David Kim": {
+    vacation: { remaining: 9, total: 25 },
+    pto: { remaining: 5, total: 5 },
+    unpaid: { remaining: 5, total: 5 },
+  },
+  "Sarah Johnson": {
+    vacation: { remaining: 12, total: 25 },
+    pto: { remaining: 3, total: 5 },
+    unpaid: { remaining: 5, total: 5 },
+  },
+};
+
 export const leaves: LeaveEntry[] = [
-  {
-    id: "h1",
-    employee: "Ana Torres",
-    type: "unpaid",
-    start: "2026-03-13",
-    end: "2026-03-13",
-    status: "approved",
-    note: "Moving day",
-  },
-  {
-    id: "h2",
-    employee: "Ana Torres",
-    type: "pto",
-    start: "2026-05-04",
-    end: "2026-05-04",
-    status: "approved",
-    note: "Bank appointment",
-  },
-  {
-    id: "h3",
-    employee: "Ana Torres",
-    type: "vacation",
-    start: "2026-08-10",
-    end: "2026-08-14",
-    status: "approved",
-    note: "Summer break",
-  },
-  {
-    id: "h4",
-    employee: "Ana Torres",
-    type: "pto",
-    start: "2026-11-06",
-    end: "2026-11-06",
-    status: "rejected",
-    note: "Team coverage",
-  },
-  {
-    id: "l1",
-    employee: "Ana Torres",
-    type: "vacation",
-    start: "2026-12-10",
-    end: "2026-12-11",
-    status: "approved",
-    note: "Long weekend",
-  },
-  {
-    id: "l2",
-    employee: "Ana Torres",
-    type: "pto",
-    start: "2026-12-16",
-    end: "2026-12-16",
-    status: "pending",
-  },
-  {
-    id: "l3",
-    employee: "Ana Torres",
-    type: "unpaid",
-    start: "2026-12-30",
-    end: "2026-12-30",
-    status: "pending",
-  },
-  {
-    id: "l4",
-    employee: "John Smith",
-    type: "vacation",
-    start: "2026-12-14",
-    end: "2026-12-18",
-    status: "approved",
-  },
-  {
-    id: "l5",
-    employee: "Maria Lopez",
-    type: "pto",
-    start: "2026-12-21",
-    end: "2026-12-24",
-    status: "approved",
-  },
-  {
-    id: "l6",
-    employee: "Sarah Johnson",
-    type: "pto",
-    start: "2026-12-22",
-    end: "2026-12-23",
-    status: "approved",
-  },
-  {
-    id: "l7",
-    employee: "David Kim",
-    type: "vacation",
-    start: "2026-12-28",
-    end: "2027-01-01",
-    status: "approved",
-  },
+  { id: "h1", employee: "Ana Torres", type: "unpaid", start: "2026-03-13", end: "2026-03-13", status: "approved", note: "Moving day" },
+  { id: "h2", employee: "Ana Torres", type: "pto", start: "2026-05-04", end: "2026-05-04", status: "approved", note: "Bank appointment" },
+  { id: "h3", employee: "Ana Torres", type: "vacation", start: "2026-08-10", end: "2026-08-14", status: "approved", note: "Summer break" },
+  { id: "h4", employee: "Ana Torres", type: "pto", start: "2026-11-06", end: "2026-11-06", status: "rejected", note: "Team coverage" },
+  { id: "l1", employee: "Ana Torres", type: "vacation", start: "2026-12-10", end: "2026-12-11", status: "approved", note: "Long weekend" },
+  { id: "l2", employee: "Ana Torres", type: "pto", start: "2026-12-16", end: "2026-12-16", status: "pending" },
+  { id: "l3", employee: "Ana Torres", type: "unpaid", start: "2026-12-30", end: "2026-12-30", status: "pending" },
+  { id: "l4", employee: "John Smith", type: "vacation", start: "2026-12-14", end: "2026-12-18", status: "approved" },
+  { id: "l5", employee: "Maria Lopez", type: "pto", start: "2026-12-21", end: "2026-12-24", status: "approved" },
+  { id: "l6", employee: "Sarah Johnson", type: "pto", start: "2026-12-22", end: "2026-12-23", status: "approved" },
+  { id: "l7", employee: "David Kim", type: "vacation", start: "2026-12-28", end: "2027-01-01", status: "approved" },
+  { id: "l8", employee: "Sarah Johnson", type: "vacation", start: "2027-01-04", end: "2027-01-08", status: "approved" },
+  { id: "l9", employee: "Maria Lopez", type: "pto", start: "2027-01-19", end: "2027-01-19", status: "pending", note: "Family errand" },
+  { id: "l10", employee: "Maria Lopez", type: "vacation", start: "2027-01-04", end: "2027-01-06", status: "approved" },
+  { id: "l11", employee: "John Smith", type: "pto", start: "2027-01-05", end: "2027-01-05", status: "pending", note: "Dentist appointment" },
+  { id: "l12", employee: "David Kim", type: "unpaid", start: "2027-01-12", end: "2027-01-13", status: "pending", note: "Personal matter" },
+  { id: "l13", employee: "Sarah Johnson", type: "vacation", start: "2027-02-01", end: "2027-02-05", status: "pending", note: "Ski trip" },
 ];
 
 export const holidays: Holiday[] = [

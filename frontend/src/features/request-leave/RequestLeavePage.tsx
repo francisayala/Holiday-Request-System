@@ -4,17 +4,12 @@ import { CalendarClock, Lightbulb } from "lucide-react";
 import Card from "../../components/ui/Card";
 import CheckList from "../../components/ui/CheckList";
 import { useLeaves } from "../../context/useLeaves";
-import {
-  balances,
-  currentUser,
-  holidays,
-  MAX_ABSENCE_PERCENT,
-  restrictedPeriods,
-  team,
-} from "../../data/mock";
+import { useRules } from "../../context/useRules";
+import { balances, currentUser, holidays, team } from "../../data/mock";
 import { summarizeBalance } from "../../lib/balances";
 import { formatRange, toISO } from "../../lib/dates";
 import { pluralDays } from "../../lib/format";
+import { companyLimitPercent } from "../../lib/rules";
 import { leaveTypeStyles } from "../../lib/leaveStyles";
 import { evaluateRequest, suggestAlternatives } from "../../lib/requestChecks";
 import type { DateRange, EvaluationContext } from "../../lib/requestChecks";
@@ -29,6 +24,8 @@ function isLeaveType(value: string | null): value is LeaveType {
 
 export default function RequestLeavePage() {
   const { leaves, addRequest } = useLeaves();
+  const { rules } = useRules();
+  const limit = companyLimitPercent(rules);
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const typeParam = params.get("type");
@@ -55,11 +52,10 @@ export default function RequestLeavePage() {
       team,
       leaves,
       holidays,
-      restrictedPeriods,
-      maxAbsencePercent: MAX_ABSENCE_PERCENT,
+      rules,
       availableDays: balance.available,
     }),
-    [me, leaves, balance.available],
+    [me, leaves, rules, balance.available],
   );
 
   const selection = useMemo<DateRange | null>(
@@ -158,7 +154,7 @@ export default function RequestLeavePage() {
               holidays={holidays}
               employee={currentUser.name}
               teamSize={team.length}
-              maxAbsencePercent={MAX_ABSENCE_PERCENT}
+              maxAbsencePercent={limit}
               minDate={today}
             />
           </Card>

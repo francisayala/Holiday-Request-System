@@ -1,4 +1,4 @@
-import type { Balance, Holiday, LeaveEntry, LeaveType, RestrictedPeriod, TeamMember } from "../types/leave";
+import type { Balance, ConstraintRule, Holiday, LeaveEntry, LeaveType, TeamMember } from "../types/leave";
 import { summarizeBalance } from "./balances";
 import { evaluateRequest } from "./requestChecks";
 import type { Evaluation } from "./requestChecks";
@@ -6,8 +6,7 @@ import type { Evaluation } from "./requestChecks";
 export interface ReviewEnvironment {
   team: TeamMember[];
   holidays: Holiday[];
-  restrictedPeriods: RestrictedPeriod[];
-  maxAbsencePercent: number;
+  rules: ConstraintRule[];
   balances: Record<string, Record<LeaveType, Balance>>;
 }
 
@@ -40,8 +39,7 @@ export function reviewRequest(
       team: env.team,
       leaves: others,
       holidays: env.holidays,
-      restrictedPeriods: env.restrictedPeriods,
-      maxAbsencePercent: env.maxAbsencePercent,
+      rules: env.rules,
       availableDays,
     },
   );

@@ -1,5 +1,13 @@
-import type { Holiday, LeaveEntry, RestrictedPeriod, TeamMember } from "../types/leave";
+import type {
+  AbsenceLimitRule,
+  BlockedDatesRule,
+  ConstraintRule,
+  Holiday,
+  LeaveEntry,
+  TeamMember,
+} from "../types/leave";
 import { addDays, eachDay, formatRange, formatShortDate } from "./dates";
+import { countPhrase, groupNoun, limitText, scopeMembers } from "./rules";
 import { countWorkingDays, isWorkingDay } from "./workdays";
 
 export type CheckStatus = "passed" | "warning" | "blocked";
@@ -27,8 +35,7 @@ export interface EvaluationContext {
   team: TeamMember[];
   leaves: LeaveEntry[];
   holidays: Holiday[];
-  restrictedPeriods: RestrictedPeriod[];
-  maxAbsencePercent: number;
+  rules: ConstraintRule[];
   availableDays: number;
 }
 
@@ -37,12 +44,82 @@ export interface DateRange {
   end: string;
 }
 
+function checkBlockedDates(rule: BlockedDatesRule, range: DateRange): Check {
+  const overlaps = rule.start <= range.end && rule.end >= range.start;
+  const dates = formatRange(rule.start, rule.end);
+  if (!overlaps) {
+    return { id: rule.id, label: rule.name, status: "passed", detail: "No overlap with these dates." };
+  }
+  return {
+    id: rule.id,
+    label: rule.name,
+    status: rule.severity,
+    detail:
+      rule.severity === "blocked"
+        ? `${dates} is closed for leave.`
+        : `${dates} needs manager approval.`,
+  };
+}
+
+/** Returns null when the rule does not concern this employee. */
+function checkAbsenceLimit(
+  rule: AbsenceLimitRule,
+  range: DateRange,
+  ctx: EvaluationContext,
+  others: LeaveEntry[],
+): Check | null {
+  const group = scopeMembers(rule.scope, ctx.team);
+  if (!group.some((m) => m.name === ctx.employee.name)) return null;
+
+  const names = new Set(group.map((m) => m.name));
+  const groupLeaves = others.filter((l) => names.has(l.employee));
+  const isPercent = rule.limit.unit === "percent";
+
+  let peak = 0;
+  let peakDate = range.start;
+  let considered = 0;
+
+  for (const day of eachDay(range.start, range.end)) {
+    if (!isWorkingDay(day, ctx.holidays)) continue;
+    if (rule.window && (day < rule.window.start || day > rule.window.end)) continue;
+    considered++;
+
+    // Teammates already away that day, plus the person asking.
+    const away = new Set(groupLeaves.filter((l) => l.start <= day && day <= l.end).map((l) => l.employee)).size + 1;
+    const value = isPercent ? Math.round((away / group.length) * 100) : away;
+    if (value > peak) {
+      peak = value;
+      peakDate = day;
+    }
+  }
+
+  if (considered === 0) {
+    return { id: rule.id, label: rule.name, status: "passed", detail: "This rule is not active on these dates." };
+  }
+
+  const peakText = isPercent ? `${peak}%` : String(peak);
+  if (peak > rule.limit.value) {
+    const who = isPercent ? `${peak}% of ${groupNoun(rule.scope)}` : countPhrase(rule.scope, peak);
+    return {
+      id: rule.id,
+      label: rule.name,
+      status: rule.severity,
+      detail: `On ${formatShortDate(peakDate)}, ${who} would be away. The limit is ${limitText(rule)}.`,
+    };
+  }
+  return {
+    id: rule.id,
+    label: rule.name,
+    status: "passed",
+    detail: `Absence peaks at ${peakText}. The limit is ${limitText(rule)}.`,
+  };
+}
+
 export function evaluateRequest(range: DateRange, ctx: EvaluationContext): Evaluation {
   const { start, end } = range;
   const workingDays = countWorkingDays(start, end, ctx.holidays);
   const checks: Check[] = [];
 
-  // Teammates whose leave overlaps at least one working day of this request.
   const others = ctx.leaves.filter((l) => l.employee !== ctx.employee.name && l.status !== "rejected");
   const overlapping = others.filter((l) => {
     const from = l.start > start ? l.start : start;
@@ -59,7 +136,7 @@ export function evaluateRequest(range: DateRange, ctx: EvaluationContext): Evalu
     });
   }
 
-  // 1. Balance (hard rule)
+  // Balance is always a hard rule.
   const enough = workingDays <= ctx.availableDays;
   checks.push({
     id: "balance",
@@ -70,54 +147,13 @@ export function evaluateRequest(range: DateRange, ctx: EvaluationContext): Evalu
       : `You need ${workingDays} days but only have ${ctx.availableDays} available.`,
   });
 
-  // 2. Restricted dates (hard rule)
-  const restricted = ctx.restrictedPeriods.find((p) => p.start <= end && p.end >= start);
-  checks.push({
-    id: "restricted",
-    label: "Restricted dates",
-    status: restricted ? "blocked" : "passed",
-    detail: restricted
-      ? `${restricted.name} (${formatRange(restricted.start, restricted.end)}) is closed for leave.`
-      : "No restricted dates in this period.",
-  });
-
-  // 3. Team availability (soft rule: the manager can override)
-  let peak = 0;
-  let peakDate = start;
-  for (const day of eachDay(start, end)) {
-    if (!isWorkingDay(day, ctx.holidays)) continue;
-    const away =
-      new Set(others.filter((l) => l.start <= day && day <= l.end).map((l) => l.employee)).size + 1;
-    const percent = Math.round((away / ctx.team.length) * 100);
-    if (percent > peak) {
-      peak = percent;
-      peakDate = day;
-    }
+  // Everything else comes from the rules HR configured.
+  for (const rule of ctx.rules) {
+    if (!rule.active) continue;
+    const check =
+      rule.kind === "blocked-dates" ? checkBlockedDates(rule, range) : checkAbsenceLimit(rule, range, ctx, others);
+    if (check) checks.push(check);
   }
-  const exceeded = peak > ctx.maxAbsencePercent;
-  checks.push({
-    id: "availability",
-    label: "Team availability",
-    status: exceeded ? "warning" : "passed",
-    detail: exceeded
-      ? `On ${formatShortDate(peakDate)}, ${peak}% of the team would be away. The limit is ${ctx.maxAbsencePercent}%.`
-      : `Team absence peaks at ${peak}%. The limit is ${ctx.maxAbsencePercent}%.`,
-  });
-
-  // 4. Position coverage (soft rule)
-  const sameRole = overlapping.filter(
-    (l) => ctx.team.find((m) => m.name === l.employee)?.role === ctx.employee.role,
-  );
-  const names = [...new Set(sameRole.map((l) => l.employee))].join(", ");
-  checks.push({
-    id: "coverage",
-    label: "Position coverage",
-    status: sameRole.length > 0 ? "warning" : "passed",
-    detail:
-      sameRole.length > 0
-        ? `${names} (${ctx.employee.role}) is also away. Only one ${ctx.employee.role} can be absent at a time.`
-        : `No other ${ctx.employee.role} is away in this period.`,
-  });
 
   return {
     workingDays,

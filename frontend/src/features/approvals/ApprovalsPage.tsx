@@ -5,14 +5,8 @@ import Card from "../../components/ui/Card";
 import StatCard from "../../components/ui/StatCard";
 import StatusBadge from "../../components/ui/StatusBadge";
 import { useLeaves } from "../../context/useLeaves";
-import {
-  currentUser,
-  employeeBalances,
-  holidays,
-  MAX_ABSENCE_PERCENT,
-  restrictedPeriods,
-  team,
-} from "../../data/mock";
+import { useRules } from "../../context/useRules";
+import { currentUser, employeeBalances, holidays, team } from "../../data/mock";
 import { formatRange } from "../../lib/dates";
 import { leaveTypeStyles } from "../../lib/leaveStyles";
 import { reviewRequest } from "../../lib/review";
@@ -20,14 +14,6 @@ import type { Review, ReviewEnvironment } from "../../lib/review";
 import { countWorkingDays } from "../../lib/workdays";
 import type { DecisionOutcome, LeaveEntry, RequestStatus } from "../../types/leave";
 import RequestDetail from "./RequestDetail";
-
-const environment: ReviewEnvironment = {
-  team,
-  holidays,
-  restrictedPeriods,
-  maxAbsencePercent: MAX_ABSENCE_PERCENT,
-  balances: employeeBalances,
-};
 
 type Filter = RequestStatus | "all";
 
@@ -56,6 +42,11 @@ function ConflictBadge({ review }: { review: Review | undefined }) {
 
 export default function ApprovalsPage() {
   const { leaves, decideRequest } = useLeaves();
+  const { rules } = useRules();
+  const environment = useMemo<ReviewEnvironment>(
+    () => ({ team, holidays, rules, balances: employeeBalances }),
+    [rules],
+  );
   const [filter, setFilter] = useState<Filter>("pending");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -71,7 +62,7 @@ export default function ApprovalsPage() {
       if (review) map.set(request.id, review);
     }
     return map;
-  }, [requests, leaves]);
+  }, [requests, leaves, environment]);
 
   const pendingCount = requests.filter((l) => l.status === "pending").length;
   const approvedCount = requests.filter((l) => l.status === "approved").length;

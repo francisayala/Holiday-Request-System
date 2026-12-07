@@ -2,16 +2,14 @@ import type {
   Balance,
   Holiday,
   LeaveEntry,
+  ConstraintRule,
   LeaveType,
-  RestrictedPeriod,
   TeamMember,
 } from "../types/leave";
 
 // Temporary data. In Phase 4 this comes from the FastAPI backend.
 
 export const currentUser = { name: "Ana Torres", firstName: "Ana", role: "Employee" };
-
-export const MAX_ABSENCE_PERCENT = 50;
 
 export const team: TeamMember[] = [
   { name: "Ana Torres", role: "Developer", department: "Engineering" },
@@ -80,7 +78,33 @@ export const holidays: Holiday[] = [
   { date: "2027-01-01", name: "New Year's Day" },
 ];
 
-// Hard restrictions: requests that overlap these periods cannot be submitted.
-export const restrictedPeriods: RestrictedPeriod[] = [
-  { start: "2027-01-11", end: "2027-01-15", name: "Product launch week" },
+// Starting rules. HR can change them from the Constraints screen.
+export const initialRules: ConstraintRule[] = [
+  {
+    id: "rule-company",
+    kind: "absence-limit",
+    name: "Company-wide absence limit",
+    active: true,
+    scope: { kind: "company" },
+    limit: { unit: "percent", value: 50 },
+    severity: "warning",
+  },
+  {
+    id: "rule-developers",
+    kind: "absence-limit",
+    name: "Developers coverage",
+    active: true,
+    scope: { kind: "position", value: "Developer" },
+    limit: { unit: "count", value: 1 },
+    severity: "warning",
+  },
+  {
+    id: "rule-launch",
+    kind: "blocked-dates",
+    name: "Product launch week",
+    active: true,
+    start: "2027-01-11",
+    end: "2027-01-15",
+    severity: "blocked",
+  },
 ];

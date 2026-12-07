@@ -2,11 +2,13 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Card from "../../components/ui/Card";
 import { useLeaves } from "../../context/useLeaves";
-import { holidays, MAX_ABSENCE_PERCENT, team } from "../../data/mock";
+import { useRules } from "../../context/useRules";
+import { holidays, team } from "../../data/mock";
 import { periodDays, shiftAnchor } from "../../lib/calendarPeriod";
 import type { CalendarView } from "../../lib/calendarPeriod";
 import { formatRange, parseISO, toISO } from "../../lib/dates";
 import { holidayStyles, leaveTypeStyles } from "../../lib/leaveStyles";
+import { companyLimitPercent } from "../../lib/rules";
 import DayDetails from "./DayDetails";
 import TeamGrid from "./TeamGrid";
 
@@ -23,6 +25,8 @@ const selectClass =
 
 export default function TeamCalendarPage() {
   const { leaves } = useLeaves();
+  const { rules } = useRules();
+  const limit = companyLimitPercent(rules);
   const today = toISO(new Date());
 
   const [view, setView] = useState<CalendarView>("month");
@@ -168,7 +172,7 @@ export default function TeamCalendarPage() {
             today={today}
             selected={activeDate}
             onSelect={setSelected}
-            maxAbsencePercent={MAX_ABSENCE_PERCENT}
+            maxAbsencePercent={limit}
             compact={view === "month"}
           />
         )}
@@ -185,7 +189,7 @@ export default function TeamCalendarPage() {
             Public holiday
           </li>
           <li className="text-slate-400">Faded bar = pending approval</li>
-          <li className="text-rose-600">Red count = above the {MAX_ABSENCE_PERCENT}% limit</li>
+          <li className="text-rose-600">Red count = above the {limit}% limit</li>
         </ul>
       </Card>
 
@@ -195,7 +199,7 @@ export default function TeamCalendarPage() {
           members={members}
           leaves={leaves}
           holidays={holidays}
-          maxAbsencePercent={MAX_ABSENCE_PERCENT}
+          maxAbsencePercent={limit}
         />
       )}
     </div>

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Card from "../../components/ui/Card";
+import { useDirectory } from "../../context/useDirectory";
 import { useLeaves } from "../../context/useLeaves";
 import { useRules } from "../../context/useRules";
-import { holidays, team } from "../../data/mock";
+import { holidays } from "../../data/mock";
 import { periodDays, shiftAnchor } from "../../lib/calendarPeriod";
 import type { CalendarView } from "../../lib/calendarPeriod";
 import { formatRange, parseISO, toISO } from "../../lib/dates";
@@ -17,15 +18,15 @@ const views: { value: CalendarView; label: string }[] = [
   { value: "month", label: "Month" },
 ];
 
-const departments = [...new Set(team.map((m) => m.department))];
-const roles = [...new Set(team.map((m) => m.role))];
-
 const selectClass =
   "mt-1 block rounded-xl border border-slate-200 bg-white py-2 pl-3 pr-8 text-sm text-slate-700";
 
 export default function TeamCalendarPage() {
   const { leaves } = useLeaves();
   const { rules } = useRules();
+  const { activeTeam: team } = useDirectory();
+  const departments = [...new Set(team.map((m) => m.department))];
+  const roles = [...new Set(team.map((m) => m.role))];
   const limit = companyLimitPercent(rules);
   const today = toISO(new Date());
 

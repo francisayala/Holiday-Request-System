@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Plus, ShieldCheck, Users, X } from "lucide-react";
 import Card from "../../components/ui/Card";
 import StatCard from "../../components/ui/StatCard";
+import { useDirectory } from "../../context/useDirectory";
 import { useLeaves } from "../../context/useLeaves";
 import { useRules } from "../../context/useRules";
-import { holidays, team } from "../../data/mock";
+import { holidays } from "../../data/mock";
 import { formatRange, toISO } from "../../lib/dates";
 import { findViolations } from "../../lib/monitoring";
 import { companyLimitPercent, describeRule, scopeLabel } from "../../lib/rules";
@@ -24,6 +25,7 @@ function SeverityBadge({ severity, kind }: { severity: RuleSeverity; kind: Const
 export default function ConstraintsPage() {
   const { rules, addRule, updateRule, toggleRule, deleteRule } = useRules();
   const { leaves } = useLeaves();
+  const { activeTeam: team } = useDirectory();
   const [editing, setEditing] = useState<ConstraintRule | "new" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export default function ConstraintsPage() {
   const today = toISO(new Date());
   const violations = useMemo(
     () => findViolations(rules, team, leaves, holidays, today, MONITOR_DAYS),
-    [rules, leaves, today],
+    [rules, team, leaves, today],
   );
 
   const activeCount = rules.filter((r) => r.active).length;

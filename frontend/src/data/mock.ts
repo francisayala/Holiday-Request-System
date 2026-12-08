@@ -1,57 +1,11 @@
-import type {
-  Balance,
-  Holiday,
-  LeaveEntry,
-  ConstraintRule,
-  LeaveType,
-  TeamMember,
-} from "../types/leave";
+import type { Employee, LeavePolicy } from "../types/directory";
+import type { ConstraintRule, Holiday, LeaveEntry, LeaveType } from "../types/leave";
 
 // Temporary data. In Phase 4 this comes from the FastAPI backend.
 
 export const currentUser = { name: "Ana Torres", firstName: "Ana", role: "Employee" };
 
-export const team: TeamMember[] = [
-  { name: "Ana Torres", role: "Developer", department: "Engineering" },
-  { name: "John Smith", role: "Developer", department: "Engineering" },
-  { name: "Maria Lopez", role: "Designer", department: "Design" },
-  { name: "David Kim", role: "Product Manager", department: "Product" },
-  { name: "Sarah Johnson", role: "QA Engineer", department: "Engineering" },
-];
-
-// `remaining` already excludes approved leave. Pending requests are reserved on top of it.
-export const balances: Record<LeaveType, Balance> = {
-  vacation: { remaining: 18, total: 25 },
-  pto: { remaining: 4, total: 5 },
-  unpaid: { remaining: 4, total: 5 },
-};
-
 export const carryoverDays = 2;
-
-// Balances of every employee, used when a manager reviews a request.
-export const employeeBalances: Record<string, Record<LeaveType, Balance>> = {
-  "Ana Torres": balances,
-  "John Smith": {
-    vacation: { remaining: 14, total: 25 },
-    pto: { remaining: 5, total: 5 },
-    unpaid: { remaining: 5, total: 5 },
-  },
-  "Maria Lopez": {
-    vacation: { remaining: 20, total: 25 },
-    pto: { remaining: 3, total: 5 },
-    unpaid: { remaining: 5, total: 5 },
-  },
-  "David Kim": {
-    vacation: { remaining: 9, total: 25 },
-    pto: { remaining: 5, total: 5 },
-    unpaid: { remaining: 5, total: 5 },
-  },
-  "Sarah Johnson": {
-    vacation: { remaining: 12, total: 25 },
-    pto: { remaining: 3, total: 5 },
-    unpaid: { remaining: 5, total: 5 },
-  },
-};
 
 export const leaves: LeaveEntry[] = [
   { id: "h1", employee: "Ana Torres", type: "unpaid", start: "2026-03-13", end: "2026-03-13", status: "approved", note: "Moving day" },
@@ -108,3 +62,28 @@ export const initialRules: ConstraintRule[] = [
     severity: "blocked",
   },
 ];
+
+export const initialEmployees: Employee[] = [
+  { id: "e1", name: "Ana Torres", role: "Developer", department: "Engineering", startDate: "2022-03-14", manager: "David Kim", status: "active" },
+  { id: "e2", name: "John Smith", role: "Developer", department: "Engineering", startDate: "2021-09-01", manager: "David Kim", status: "active" },
+  { id: "e3", name: "Maria Lopez", role: "Designer", department: "Design", startDate: "2023-05-22", manager: "David Kim", status: "active" },
+  { id: "e4", name: "David Kim", role: "Product Manager", department: "Product", startDate: "2020-01-13", manager: null, status: "active" },
+  { id: "e5", name: "Sarah Johnson", role: "QA Engineer", department: "Engineering", startDate: "2024-02-05", manager: "David Kim", status: "active" },
+];
+
+// Yearly allowance by position. HR edits these on the Policies screen.
+export const initialPolicies: LeavePolicy[] = [
+  { position: "Developer", vacation: 25, pto: 5, unpaid: 5 },
+  { position: "Designer", vacation: 25, pto: 5, unpaid: 5 },
+  { position: "Product Manager", vacation: 30, pto: 5, unpaid: 5 },
+  { position: "QA Engineer", vacation: 25, pto: 5, unpaid: 5 },
+];
+
+// Days each person had already used before this session. The backend will compute this from a ledger.
+export const baselineUsed: Record<string, Record<LeaveType, number>> = {
+  "Ana Torres": { vacation: 7, pto: 1, unpaid: 1 },
+  "John Smith": { vacation: 11, pto: 0, unpaid: 0 },
+  "Maria Lopez": { vacation: 5, pto: 2, unpaid: 0 },
+  "David Kim": { vacation: 16, pto: 0, unpaid: 0 },
+  "Sarah Johnson": { vacation: 13, pto: 2, unpaid: 0 },
+};

@@ -4,8 +4,9 @@ import { CheckCircle2, Clock, Plane, UserX, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Card from "../../components/ui/Card";
 import StatusBadge from "../../components/ui/StatusBadge";
+import { useDirectory } from "../../context/useDirectory";
 import { useLeaves } from "../../context/useLeaves";
-import { balances, currentUser, holidays } from "../../data/mock";
+import { currentUser, holidays } from "../../data/mock";
 import { summarizeBalance } from "../../lib/balances";
 import type { BalanceSummary } from "../../lib/balances";
 import { formatRange, toISO } from "../../lib/dates";
@@ -81,6 +82,8 @@ const filters: { value: Filter; label: string }[] = [
 
 export default function MyLeavePage() {
   const { leaves, cancelRequest } = useLeaves();
+  const { balancesFor } = useDirectory();
+  const balances = balancesFor(currentUser.name);
   const location = useLocation();
   const [filter, setFilter] = useState<Filter>("all");
   const [bannerDismissed, setBannerDismissed] = useState(false);

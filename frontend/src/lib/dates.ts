@@ -22,7 +22,6 @@ export function formatShortDate(iso: string): string {
   return fmt(iso, true);
 }
 
-/**interface es un modelo o plano que define que propiedas debe tener un objeto */
 export interface DayCell {
   date: string;
   day: number;
@@ -62,4 +61,20 @@ export function eachDay(start: string, end: string): string[] {
     cursor = addDays(cursor, 1);
   }
   return days;
+}
+
+/** Time since `start`, e.g. "3 years, 2 months". */
+export function tenure(start: string, today: string): string {
+  const from = parseISO(start);
+  const to = parseISO(today);
+  let months = (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth());
+  if (to.getDate() < from.getDate()) months--;
+  if (months < 1) return "Less than a month";
+
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  const parts: string[] = [];
+  if (years > 0) parts.push(`${years} ${years === 1 ? "year" : "years"}`);
+  if (rest > 0) parts.push(`${rest} ${rest === 1 ? "month" : "months"}`);
+  return parts.join(", ");
 }

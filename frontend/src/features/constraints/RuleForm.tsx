@@ -1,41 +1,9 @@
 import { useState } from "react";
-import type { ReactNode } from "react";
 import Card from "../../components/ui/Card";
+import Field, { inputClass } from "../../components/ui/FormField";
 import { emptyForm, toForm, toRule, validateForm } from "../../lib/ruleForm";
 import type { RuleFormErrors, RuleFormState } from "../../lib/ruleForm";
 import type { ConstraintRule, NewRule, RuleSeverity, TeamMember } from "../../types/leave";
-
-const inputClass =
-  "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 aria-[invalid=true]:border-rose-400";
-
-function Field({
-  label,
-  htmlFor,
-  error,
-  hint,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  error?: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      {children}
-      {hint && !error && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
-      {error && (
-        <p id={`${htmlFor}-error`} className="mt-1 text-xs text-rose-600">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 interface RuleFormProps {
   /** The rule being edited, or null to create a new one. */

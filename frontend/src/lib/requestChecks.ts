@@ -120,7 +120,10 @@ export function evaluateRequest(range: DateRange, ctx: EvaluationContext): Evalu
   const workingDays = countWorkingDays(start, end, ctx.holidays);
   const checks: Check[] = [];
 
-  const others = ctx.leaves.filter((l) => l.employee !== ctx.employee.name && l.status !== "rejected");
+  const teamNames = new Set(ctx.team.map((m) => m.name));
+  const others = ctx.leaves.filter(
+    (l) => teamNames.has(l.employee) && l.employee !== ctx.employee.name && l.status !== "rejected",
+  );
   const overlapping = others.filter((l) => {
     const from = l.start > start ? l.start : start;
     const to = l.end < end ? l.end : end;

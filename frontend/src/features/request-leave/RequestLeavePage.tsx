@@ -3,9 +3,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { CalendarClock, Lightbulb } from "lucide-react";
 import Card from "../../components/ui/Card";
 import CheckList from "../../components/ui/CheckList";
+import { useDirectory } from "../../context/useDirectory";
 import { useLeaves } from "../../context/useLeaves";
 import { useRules } from "../../context/useRules";
-import { balances, currentUser, holidays, team } from "../../data/mock";
+import { currentUser, holidays } from "../../data/mock";
 import { summarizeBalance } from "../../lib/balances";
 import { formatRange, toISO } from "../../lib/dates";
 import { pluralDays } from "../../lib/format";
@@ -25,6 +26,8 @@ function isLeaveType(value: string | null): value is LeaveType {
 export default function RequestLeavePage() {
   const { leaves, addRequest } = useLeaves();
   const { rules } = useRules();
+  const { activeTeam: team, balancesFor } = useDirectory();
+  const balances = balancesFor(currentUser.name);
   const limit = companyLimitPercent(rules);
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -55,7 +58,7 @@ export default function RequestLeavePage() {
       rules,
       availableDays: balance.available,
     }),
-    [me, leaves, rules, balance.available],
+    [me, team, leaves, rules, balance.available],
   );
 
   const selection = useMemo<DateRange | null>(

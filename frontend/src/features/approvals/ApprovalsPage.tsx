@@ -4,9 +4,10 @@ import Avatar from "../../components/ui/Avatar";
 import Card from "../../components/ui/Card";
 import StatCard from "../../components/ui/StatCard";
 import StatusBadge from "../../components/ui/StatusBadge";
+import { useDirectory } from "../../context/useDirectory";
 import { useLeaves } from "../../context/useLeaves";
 import { useRules } from "../../context/useRules";
-import { currentUser, employeeBalances, holidays, team } from "../../data/mock";
+import { currentUser, holidays } from "../../data/mock";
 import { formatRange } from "../../lib/dates";
 import { leaveTypeStyles } from "../../lib/leaveStyles";
 import { reviewRequest } from "../../lib/review";
@@ -43,16 +44,25 @@ function ConflictBadge({ review }: { review: Review | undefined }) {
 export default function ApprovalsPage() {
   const { leaves, decideRequest } = useLeaves();
   const { rules } = useRules();
+  const { activeTeam: team, balancesFor } = useDirectory();
   const environment = useMemo<ReviewEnvironment>(
-    () => ({ team, holidays, rules, balances: employeeBalances }),
-    [rules],
+    () => ({
+      team,
+      holidays,
+      rules,
+      balances: Object.fromEntries(team.map((m) => [m.name, balancesFor(m.name)])),
+    }),
+    [team, rules, balancesFor],
   );
   const [filter, setFilter] = useState<Filter>("pending");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
 
   // Your own requests never show up here: nobody approves their own leave.
-  const requests = useMemo(() => leaves.filter((l) => l.employee !== currentUser.name), [leaves]);
+  const requests = useMemo(() => {
+    const active = new Set(team.map((m) => m.name));
+    return leaves.filter((l) => l.employee !== currentUser.name && active.has(l.employee));
+  }, [leaves, team]);
 
   const reviews = useMemo(() => {
     const map = new Map<string, Review>();

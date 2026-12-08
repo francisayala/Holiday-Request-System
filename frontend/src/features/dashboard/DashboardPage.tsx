@@ -1,15 +1,10 @@
 import { Clock, PartyPopper, Plane, UserX } from "lucide-react";
 import { Link } from "react-router-dom";
 import StatCard from "../../components/ui/StatCard";
+import { useDirectory } from "../../context/useDirectory";
 import { useLeaves } from "../../context/useLeaves";
 import { useRules } from "../../context/useRules";
-import {
-  balances,
-  carryoverDays,
-  currentUser,
-  holidays,
-  team,
-} from "../../data/mock";
+import { carryoverDays, currentUser, holidays } from "../../data/mock";
 import { summarizeBalance } from "../../lib/balances";
 import { formatShortDate, toISO } from "../../lib/dates";
 import { companyLimitPercent } from "../../lib/rules";
@@ -21,6 +16,8 @@ import TeamAvailability from "./TeamAvailability";
 export default function DashboardPage() {
   const { leaves, cancelRequest } = useLeaves();
   const { rules } = useRules();
+  const { activeTeam, balancesFor } = useDirectory();
+  const balances = balancesFor(currentUser.name);
   const today = toISO(new Date());
 
   const myLeaves = leaves.filter((l) => l.employee === currentUser.name);
@@ -87,7 +84,7 @@ export default function DashboardPage() {
           <MyCalendar leaves={myLeaves} holidays={holidays} />
         </div>
         <div className="lg:col-span-2">
-          <TeamAvailability team={team} leaves={leaves} maxAbsencePercent={companyLimitPercent(rules)} />
+          <TeamAvailability team={activeTeam} leaves={leaves} maxAbsencePercent={companyLimitPercent(rules)} />
         </div>
       </div>
 

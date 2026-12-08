@@ -11,6 +11,7 @@ import {
   Settings,
   ShieldCheck,
   TrendingUp,
+  UserCog,
   Users,
   X,
 } from "lucide-react";
@@ -34,6 +35,7 @@ const navItems: NavItem[] = [
   { to: "/approvals", label: "Approvals", icon: ClipboardCheck },
   { to: "/constraints", label: "Constraints", icon: ShieldCheck },
   { to: "/team", label: "Team Overview", icon: Users },
+  { to: "/employees", label: "Employees", icon: UserCog },
   { to: "/policies", label: "Policies", icon: FileText },
   { to: "/reports", label: "Reports", icon: TrendingUp },
   { to: "/settings", label: "Settings", icon: Settings },

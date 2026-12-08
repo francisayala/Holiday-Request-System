@@ -16,7 +16,13 @@ interface TeamAvailabilityProps {
 export default function TeamAvailability({ team, leaves, maxAbsencePercent }: TeamAvailabilityProps) {
   const now = new Date();
   const today = toISO(now);
-  const peak = peakAbsencePercent(leaves, team.length, now, 30);
+  const names = new Set(team.map((m) => m.name));
+  const peak = peakAbsencePercent(
+    leaves.filter((l) => names.has(l.employee)),
+    team.length,
+    now,
+    30,
+  );
   const withinLimit = peak <= maxAbsencePercent;
 
   return (

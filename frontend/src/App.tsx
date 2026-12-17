@@ -11,6 +11,7 @@ import PoliciesPage from "./features/directory/PoliciesPage";
 import MyLeavePage from "./features/my-leave/MyLeavePage";
 import RequestLeavePage from "./features/request-leave/RequestLeavePage";
 import TeamCalendarPage from "./features/team-calendar/TeamCalendarPage";
+import TeamOverviewPage from "./features/team-overview/TeamOverviewPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 
 export default function App() {
@@ -27,7 +28,7 @@ export default function App() {
                 <Route path="calendar" element={<TeamCalendarPage />} />
                 <Route path="approvals" element={<ApprovalsPage />} />
                 <Route path="constraints" element={<ConstraintsPage />} />
-                <Route path="team" element={<PlaceholderPage title="Team Overview" />} />
+                <Route path="team" element={<TeamOverviewPage />} />
                 <Route path="employees" element={<EmployeesPage />} />
                 <Route path="policies" element={<PoliciesPage />} />
                 <Route path="reports" element={<PlaceholderPage title="Reports" />} />
